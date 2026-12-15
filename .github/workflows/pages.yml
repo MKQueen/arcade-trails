@@ -21,6 +21,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KEY: ${{ secrets.BUNDLE_KEY }}
           EXTRA: ${{ secrets.EXTRA_KEY }}
+          ROUTES: ${{ secrets.ROUTES_KEY }}
         run: |
           set -euo pipefail
           test -n "$KEY"
@@ -31,6 +32,8 @@ jobs:
           gh release download sealed-v1 -p extra.enc
           node -e 'const c=require("crypto"),b=require("fs").readFileSync("extra.enc"),d=c.createDecipheriv("aes-256-gcm",Buffer.from(process.env.EXTRA,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf -
           mv 雾岭速降 websites/arcade-trails/ridge
+          gh release download sealed-v1 -p routes.enc
+          node -e 'const c=require("crypto"),b=require("fs").readFileSync("routes.enc"),d=c.createDecipheriv("aes-256-gcm",Buffer.from(process.env.ROUTES,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-trails/down
           mv 极速下坡/BMX-Racer websites/arcade-trails/bmx
       - name: Protect public pages
         run: |
