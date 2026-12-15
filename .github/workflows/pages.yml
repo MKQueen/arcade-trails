@@ -67,6 +67,42 @@ jobs:
            if(name.endsWith('.html'))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(/<head(?:\s[^>]*)?>/i,m=>m+policy))
           }
           
+          {
+           const io=require('fs')
+           const root='websites/'
+           if(process.env.GITHUB_ACTIONS==='true')io.rmSync(root+'arcade-play/passage',{recursive:true,force:true})
+           function patch(file,fn){
+             if(!io.existsSync(root+file))return
+             const src=io.readFileSync(root+file,'utf8'),next=fn(src)
+             if(next!==src)io.writeFileSync(root+file,next)
+           }
+           patch('arcade-trails/cross/local-bootstrap.js',s=>s.replace('const mapped = config.routes',`if (!url.pathname.startsWith('/arcade-trails/cross/')) url.pathname='/arcade-trails/cross'+url.pathname;
+              const mapped = config.routes`))
+           for(const id of ['after','globe']){
+             const dir='arcade-speed/'+id+'/',base='/'+dir
+             if(!io.existsSync(root+dir))continue
+             for(const name of io.readdirSync(root+dir+'assets').filter(x=>x.endsWith('.js'))){
+               patch(dir+'assets/'+name,s=>id==='after'?s.replaceAll(base+'surface/','surface/').replaceAll('./surface/','surface/'):
+                 s.replace(/(["'\x60])\/assets\//g,'$1'+base+'assets/').replace(/(["'\x60])\/offline\//g,'$1'+base+'offline/'))
+             }
+             if(id!=='globe')continue
+             for(const file of io.readdirSync(root+dir+'offline-cache',{recursive:true}).filter(x=>x.endsWith('.json'))){
+               const f=root+dir+'offline-cache/'+file
+               const {url}=JSON.parse(io.readFileSync(f))
+               if(!url)continue
+               const path=new URL(url).pathname
+               if(/^\/[\w@./-]+\.(js|wasm|mjs)$/.test(path)){
+                 const dest=root+dir+'offline/'+new URL(url).hostname+path
+                 io.mkdirSync(require('path').dirname(dest),{recursive:true})
+                 io.copyFileSync(f.slice(0,-5),dest)
+               }
+             }
+             const images=root+dir+'assets/loading-races/'
+             for(const size of [1920,3840])if(!io.existsSync(images+'esrikon-'+size+'.webp'))io.copyFileSync(images+'esrikon-christmas-'+size+'.webp',images+'esrikon-'+size+'.webp')
+             patch(dir+'index.html',s=>s.replace('function url(s){s=tile(s);','function url(s){if(s instanceof URL)s=s.href;if(typeof s==="string"&&s.startsWith(location.origin+"/"))s=s.slice(location.origin.length);s=tile(s);'))
+           }
+          }
+          
           NODE
       - uses: actions/upload-pages-artifact@v3
         with:
