@@ -36,6 +36,24 @@ jobs:
         run: |
           node <<'NODE'
           const fs=require('fs')
+          for(const path of ['arcade-play/ghost','arcade-trails/tide','arcade-trails/star','arcade-trails/messenger']){
+           fs.rmSync('websites/'+path,{recursive:true,force:true})
+          }
+          const trails='websites/arcade-trails'
+          if(fs.existsSync(trails+'/cross/activities/snow/index.html')){
+           const dir=trails+'/snow'
+           fs.cpSync(trails+'/cross/activities/snow',dir,{recursive:true})
+           fs.rmSync(dir+'/region-exit.js',{force:true})
+           fs.copyFileSync(trails+'/cross/app-192.png',dir+'/app-192.png')
+           const html=fs.readFileSync(dir+'/index.html','utf8')
+            .replaceAll('/arcade-trails/cross/activities/snow/','./')
+            .replace(/href="[^"]*app-192.png"/,'href="./app-192.png"')
+            .replace('双板滑雪 · 越野国度','雪迹 · 双板滑雪')
+            .replace('返回骑行区域','返回合集')
+            .replace(/location\.replace\(sessionStorage\.getItem\('yueye-region-return-v1'.*?;/,"location.href='https://mkqueen.github.io/game/';")
+            .replace(/^<!doctype html>/i,'<!doctype html><html lang="zh-CN"><head>')
+           fs.writeFileSync(dir+'/index.html',html)
+          }
           const policy='<meta name="robots" content="noarchive,noimageindex,nosnippet"><meta name="referrer" content="same-origin"><script>if(location.protocol==="https:"&&(location.hostname!=="mkqueen.github.io"||top!==self&&document.referrer.split("/")[2]!==location.host)){location.replace("https://mkqueen.github.io/game/")}</script>'
           for(const name of fs.readdirSync('websites',{recursive:true})){
            const file='websites/'+name
