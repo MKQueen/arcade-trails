@@ -41,12 +41,12 @@ jobs:
       - name: Apply snow tour
         env:
           GH_TOKEN: ${{ github.token }}
-          SNOW: ${{ secrets.SNOW_707A8C85AB33 }}
+          SNOW: ${{ secrets.SNOW_20CF1E378295 }}
         run: |
           set -euo pipefail
-          gh release download sealed-v1 -p snow-707a8c85ab33.enc
+          gh release download sealed-v1 -p snow-20cf1e378295.enc
           mkdir -p snow-overlay
-          node -e 'const b=require("fs").readFileSync("snow-707a8c85ab33.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SNOW,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C snow-overlay
+          node -e 'const b=require("fs").readFileSync("snow-20cf1e378295.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SNOW,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C snow-overlay
       - name: Protect public pages
         run: |
           node <<'NODE'
