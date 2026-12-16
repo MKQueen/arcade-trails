@@ -38,6 +38,15 @@ jobs:
           gh release download sealed-v1 -p unified.enc
           node -e 'const c=require("crypto"),b=require("fs").readFileSync("unified.enc"),d=c.createDecipheriv("aes-256-gcm",Buffer.from(process.env.UNIFIED,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C websites/arcade-trails/down
           mv 极速下坡/BMX-Racer websites/arcade-trails/bmx
+      - name: Apply snow tour
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNOW: ${{ secrets.SNOW_B608DC11122C }}
+        run: |
+          set -euo pipefail
+          gh release download sealed-v1 -p snow-b608dc11122c.enc
+          mkdir -p snow-overlay
+          node -e 'const b=require("fs").readFileSync("snow-b608dc11122c.enc"),d=require("crypto").createDecipheriv("aes-256-gcm",Buffer.from(process.env.SNOW,"hex"),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));process.stdout.write(Buffer.concat([d.update(b.subarray(28)),d.final()]))' | tar xzf - -C snow-overlay
       - name: Protect public pages
         run: |
           node <<'NODE'
@@ -60,6 +69,7 @@ jobs:
             .replace(/^<!doctype html>/i,'<!doctype html><html lang="zh-CN"><head>')
            fs.writeFileSync(dir+'/index.html',html)
           }
+          fs.cpSync('snow-overlay',trails+'/snow',{recursive:true})
           const policy='<meta name="robots" content="noarchive,noimageindex,nosnippet"><meta name="referrer" content="same-origin"><script>if(location.protocol==="https:"&&(location.hostname!=="mkqueen.github.io"||top!==self&&document.referrer.split("/")[2]!==location.host)){location.replace("https://mkqueen.github.io/game/")}</script>'
           for(const name of fs.readdirSync('websites',{recursive:true})){
            const file='websites/'+name
